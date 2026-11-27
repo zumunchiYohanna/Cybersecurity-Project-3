@@ -1,0 +1,191 @@
+{% extends "base.html" %}
+{% block title %}Dashboard | ThreatLens Online{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div>
+    <p class="eyebrow">SECURITY OVERVIEW</p>
+    <h1>Welcome, {{ account.full_name }}</h1>
+    <p class="lede">ThreatLens Online is your account workspace for reviewing security information.</p>
+  </div>
+  <span class="account-status">{{ account.role|title }} account</span>
+</div>
+
+{% if dashboard is none %}
+  <section class="notice notice-info" aria-label="Assessment availability">
+    <span class="notice-mark" aria-hidden="true">i</span>
+    <div>
+      <h2>Assessment data could not be loaded</h2>
+      <p>Saved assessment records are temporarily unavailable. ThreatLens Online does not run scans.</p>
+    </div>
+  </section>
+{% elif dashboard.is_demo %}
+  <section class="notice notice-demo" aria-label="Synthetic dashboard data">
+    <span class="demo-label">DEMO DATA</span>
+    <div>
+      <h2>Illustrative records only</h2>
+      <p>These synthetic examples are for interface testing; they are not real assessments and did not result from a scan.</p>
+    </div>
+  </section>
+{% endif %}
+
+<section class="section-block" aria-labelledby="assessment-summary-heading">
+  <div class="section-heading">
+    <div>
+      <p class="eyebrow">ASSESSMENT SUMMARY</p>
+      <h2 id="assessment-summary-heading">Your assessment activity</h2>
+    </div>
+  </div>
+  <div class="summary-grid">
+    <article class="summary-card">
+      <span class="metric-label">ASSESSMENT RECORDS</span>
+      {% if dashboard is none %}
+        <strong class="metric-unavailable">Not available</strong>
+        <p>Assessment records could not be loaded.</p>
+      {% else %}
+        <strong>
+          {{ dashboard.assessment_count }}
+          {% if dashboard.is_demo %}<span class="demo-inline">DEMO DATA</span>{% endif %}
+        </strong>
+        <p>{% if dashboard.is_demo %}Synthetic example count.{% else %}Your assessment records.{% endif %}</p>
+      {% endif %}
+    </article>
+    <article class="summary-card">
+      <span class="metric-label">COMPLETED</span>
+      {% if dashboard is none %}
+        <strong class="metric-unavailable">Not available</strong>
+        <p>Completed assessment records.</p>
+      {% else %}
+        <strong>{{ dashboard.completed_assessment_count }}</strong>
+        <p>Records with completed status; no execution is performed here.</p>
+      {% endif %}
+    </article>
+    <article class="summary-card">
+      <span class="metric-label">FINDINGS</span>
+      {% if dashboard is none %}
+        <strong class="metric-unavailable">Not available</strong>
+        <p>Saved findings for your records.</p>
+      {% else %}
+        <strong>{{ dashboard.findings_count }}</strong>
+        <p>Saved findings across your assessment records.</p>
+      {% endif %}
+    </article>
+    <article class="summary-card">
+      <span class="metric-label">LATEST ACTIVITY</span>
+      {% if dashboard is none %}
+        <strong class="metric-unavailable">Not available</strong>
+        <p>There is no assessment history to summarize.</p>
+      {% else %}
+        <strong class="metric-unavailable">
+          {{ dashboard.latest_activity or "None" }}
+          {% if dashboard.is_demo %}<span class="demo-inline">DEMO DATA</span>{% endif %}
+        </strong>
+        <p>{% if dashboard.is_demo %}Synthetic example activity.{% else %}Most recent assessment activity.{% endif %}</p>
+      {% endif %}
+    </article>
+  </div>
+</section>
+
+<section class="section-block" aria-labelledby="findings-summary-heading">
+  <div class="section-heading">
+    <div>
+      <p class="eyebrow">SECURITY FINDINGS</p>
+      <h2 id="findings-summary-heading">Findings by severity</h2>
+    </div>
+    {% if dashboard is none %}
+      <span class="metric-note">Metrics unavailable</span>
+    {% elif dashboard.is_demo %}
+      <span class="metric-note">DEMO DATA</span>
+    {% else %}
+      <span class="metric-note">Your findings</span>
+    {% endif %}
+  </div>
+  {% if dashboard is none %}
+    {% set severity_items = [
+      ('Informational', 'informational', none),
+      ('Critical', 'critical', none),
+      ('High', 'high', none),
+      ('Medium', 'medium', none),
+      ('Low', 'low', none)
+    ] %}
+  {% else %}
+    {% set severity_items = [
+      ('Informational', 'informational', dashboard.finding_counts.informational),
+      ('Critical', 'critical', dashboard.finding_counts.critical),
+      ('High', 'high', dashboard.finding_counts.high),
+      ('Medium', 'medium', dashboard.finding_counts.medium),
+      ('Low', 'low', dashboard.finding_counts.low)
+    ] %}
+  {% endif %}
+  <div class="severity-grid" aria-label="Finding counts">
+    {% for severity, class_name, count in severity_items %}
+      <article class="severity-card severity-{{ class_name }}">
+        <span class="severity-indicator" aria-hidden="true"></span>
+        <span class="severity-name">{{ severity }}</span>
+        {% if count is none %}
+          <strong class="severity-unavailable">Not available</strong>
+        {% else %}
+          <strong class="severity-count">
+            {{ count }}
+            {% if dashboard.is_demo %}<span class="demo-inline">DEMO DATA</span>{% endif %}
+          </strong>
+        {% endif %}
+      </article>
+    {% endfor %}
+  </div>
+  {% if dashboard is none %}
+    <p class="section-note">Severity totals will appear when Online assessment records are implemented. No sample security statistics are being shown.</p>
+  {% elif dashboard.is_demo %}
+    <p class="section-note">All displayed counts are synthetic DEMO DATA for interface testing.</p>
+  {% else %}
+    <p class="section-note">Severity totals are based on your assessment records.</p>
+  {% endif %}
+</section>
+
+<section class="section-block" aria-labelledby="activity-heading">
+  <div class="section-heading">
+    <div>
+      <p class="eyebrow">RECENT ACTIVITY</p>
+      <h2 id="activity-heading">Assessment history</h2>
+    </div>
+  </div>
+  {% if dashboard and dashboard.recent_activity %}
+    <div class="activity-list">
+      {% for activity in dashboard.recent_activity %}
+        <article class="activity-item">
+          <div class="activity-title">
+            <h3>
+              {% if activity.assessment_id %}
+                <a href="{{ url_for('assessment_detail', assessment_id=activity.assessment_id) }}">{{ activity.name }}</a>
+              {% else %}
+                {{ activity.name }}
+              {% endif %}
+            </h3>
+            <span class="activity-status">{{ activity.status|title }}</span>
+          </div>
+          <p>{{ activity.completed_at }} · {{ activity.findings_count }} findings</p>
+          {% if dashboard.is_demo %}<span class="demo-inline">DEMO DATA</span>{% endif %}
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <span class="empty-mark" aria-hidden="true">--</span>
+      <h3>No assessment records are available yet</h3>
+      <p>Saved records will appear here. Creating a draft does not start a scan or contact a target.</p>
+      <a class="button-link" href="{{ url_for('new_assessment') }}">Create assessment draft</a>
+    </div>
+  {% endif %}
+</section>
+
+<section class="account-card account-summary" aria-labelledby="account-heading">
+  <div class="card-heading">
+    <div><p class="eyebrow">ACCOUNT</p><h2 id="account-heading">Account information</h2></div>
+    <span class="role-badge">{{ account.role|title }}</span>
+  </div>
+  <dl class="account-details">
+    <div><dt>Name</dt><dd>{{ account.full_name }}</dd></div>
+    <div><dt>Email</dt><dd>{{ account.email }}</dd></div>
+    <div><dt>Member since</dt><dd>{{ account.created_at.strftime("%B %d, %Y") }}</dd></div>
+  </dl>
+</section>
+{% endblock %}

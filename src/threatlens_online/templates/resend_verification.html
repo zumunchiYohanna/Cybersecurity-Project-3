@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Resend verification | ThreatLens Online{% endblock %}
+{% block content %}
+<section class="auth-card">
+  <p class="eyebrow">EMAIL VERIFICATION</p>
+  <h1>Resend verification email</h1>
+  <p class="muted">Enter the email address used to create your account.</p>
+  <form method="post" action="{{ url_for('resend_verification') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="email">Email address</label>
+    <input id="email" name="email" type="email" maxlength="254" autocomplete="email" required>
+    <button class="primary-button" type="submit">Send verification email</button>
+  </form>
+</section>
+{% endblock %}

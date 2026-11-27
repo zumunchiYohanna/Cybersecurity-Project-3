@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Create assessment draft | ThreatLens Online{% endblock %}
+{% block content %}
+<section class="coming-soon-card" aria-labelledby="create-assessment-heading">
+  <p class="eyebrow">STORAGE ONLY</p>
+  <h1 id="create-assessment-heading">Create assessment draft</h1>
+  <p class="lede">This saves a draft record only. It will not run checks, connect to the target, or generate a report.</p>
+  {% if error %}<p class="form-error" role="alert">{{ error }}</p>{% endif %}
+  <form method="post" action="{{ url_for('new_assessment') }}" class="record-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="title">Assessment name</label>
+    <input id="title" name="title" maxlength="120" value="{{ values.title }}" required>
+
+    <label for="target">Target address or hostname (stored only)</label>
+    <input id="target" name="target" maxlength="253" value="{{ values.target }}" autocomplete="off" required>
+
+    <label for="assessment_type">Assessment type</label>
+    <select id="assessment_type" name="assessment_type" required>
+      {% for value, label in [('tcp', 'TCP'), ('web', 'Web'), ('combined', 'Combined')] %}
+        <option value="{{ value }}"{% if values.assessment_type == value %} selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+
+    <button class="primary-button" type="submit">Save draft only</button>
+  </form>
+  <a class="text-link" href="{{ url_for('assessment_list') }}">Cancel</a>
+</section>
+{% endblock %}

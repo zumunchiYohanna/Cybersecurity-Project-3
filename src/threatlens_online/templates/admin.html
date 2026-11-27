@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Administrator | ThreatLens Online{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <div>
+  <p class="eyebrow">PRIVILEGED AREA</p>
+    <h1>Administration</h1>
+    <p class="lede">Signed in as {{ account.email }}. Administration tools are coming soon.</p>
+  </div>
+  <span class="account-status">Administrator</span>
+</section>
+<section class="coming-soon-card" aria-labelledby="admin-coming-soon-heading">
+  <p class="eyebrow">ADMINISTRATION</p>
+  <h2 id="admin-coming-soon-heading">User management is coming soon</h2>
+  <p>This page does not currently display or change user accounts. Administrator access remains restricted to accounts promoted by an authorized local operator.</p>
+</section>
+{% endblock %}

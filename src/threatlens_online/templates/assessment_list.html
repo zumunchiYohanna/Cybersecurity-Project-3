@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Assessments | ThreatLens Online{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div>
+    <p class="eyebrow">ASSESSMENT RECORDS</p>
+    <h1>Your assessments</h1>
+    <p class="lede">Review stored records and results. Creating a draft does not contact its target.</p>
+  </div>
+  <a class="button-link" href="{{ url_for('new_assessment') }}">Create draft</a>
+</div>
+
+{% if assessments %}
+  <section class="section-block" aria-label="Assessment history">
+    <div class="record-list">
+      {% for assessment in assessments %}
+        <article class="activity-item">
+          <div class="activity-title">
+            <h2><a href="{{ url_for('assessment_detail', assessment_id=assessment.id) }}">{{ assessment.title }}</a></h2>
+            <span class="activity-status">{{ assessment.status|title }}</span>
+          </div>
+          <p>{{ assessment.target }} · {{ assessment.assessment_type|title }} · Created {{ assessment.created_at.strftime("%B %d, %Y") }}</p>
+        </article>
+      {% endfor %}
+    </div>
+  </section>
+{% else %}
+  <section class="empty-state" aria-label="No assessment records">
+    <span class="empty-mark" aria-hidden="true">--</span>
+    <h2>No assessment records yet</h2>
+    <p>Your saved assessment records will appear here. No assessment is run when you create a draft.</p>
+    <a class="button-link" href="{{ url_for('new_assessment') }}">Create assessment draft</a>
+  </section>
+{% endif %}
+{% endblock %}

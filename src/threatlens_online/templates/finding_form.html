@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}{{ heading }} | ThreatLens Online{% endblock %}
+{% block content %}
+<section class="account-card">
+  <p class="eyebrow">MANUAL FINDING MANAGEMENT</p>
+  <h1>{{ heading }}</h1>
+  <p class="lede">This finding is stored as user-provided information and is not independently verified.</p>
+  {% if error %}<p class="form-error" role="alert">{{ error }}</p>{% endif %}
+  <form class="record-form" method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="finding-title">Title</label><input id="finding-title" name="title" maxlength="180" value="{{ values.title }}" required>
+    <label for="finding-description">Description</label><textarea id="finding-description" name="description" rows="4" maxlength="10000" required>{{ values.description }}</textarea>
+    <label for="finding-severity">Severity</label>
+    <select id="finding-severity" name="severity" required>
+      {% for severity in ["informational", "low", "medium", "high", "critical"] %}
+        <option value="{{ severity }}" {% if values.severity == severity %}selected{% endif %}>{{ severity|title }}</option>
+      {% endfor %}
+    </select>
+    <label for="finding-component">Affected target or component</label><input id="finding-component" name="affected_component" maxlength="253" value="{{ values.affected_component }}" required>
+    <label for="finding-evidence">Evidence / notes (optional)</label><textarea id="finding-evidence" name="evidence" rows="4" maxlength="12000">{{ values.evidence }}</textarea>
+    <label for="finding-recommendation">Recommendation</label><textarea id="finding-recommendation" name="recommendation" rows="4" maxlength="10000" required>{{ values.recommendation }}</textarea>
+    <label for="finding-status">Status</label>
+    <select id="finding-status" name="status" required>
+      {% for status in ["open", "in_progress", "resolved", "accepted"] %}
+        <option value="{{ status }}" {% if values.status == status %}selected{% endif %}>{{ status|replace('_', ' ')|title }}</option>
+      {% endfor %}
+    </select>
+    <button class="primary-button" type="submit">{{ submit_label }}</button>
+  </form>
+  <a class="text-link" href="{{ url_for('assessment_detail', assessment_id=assessment_id) }}">Cancel</a>
+</section>
+{% endblock %}

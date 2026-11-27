@@ -5,8 +5,11 @@ __pycache__/
 *.py[cod]
 data/*.db
 data/*.db-*
+data/threatlens_online_reports/
 reports/*
 !reports/.gitkeep
+assessment-*.json
+assessment-*.html
 config/approved_targets.local.json
 config/app_settings.json
 config/approved_targets.json
@@ -18,9 +21,13 @@ config/*.local.json
 *.db-*
 *.sqlite
 *.sqlite3
+*.sqlite-*
+*.sqlite3-*
 *.zip
 *.log
 *.tmp
 *.temp
+.coverage
+mailpit.exe
 .web-test-*.out
 .web-test-*.err

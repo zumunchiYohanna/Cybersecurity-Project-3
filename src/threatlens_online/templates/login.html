@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Sign in | ThreatLens Online{% endblock %}
+{% block content %}
+<section class="auth-card">
+  <p class="eyebrow">WELCOME BACK</p>
+  <h1>Sign in</h1>
+  <p class="muted">Access your ThreatLens Online account.</p>
+  <form method="post" action="{{ url_for('login') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="email">Email address</label>
+    <input id="email" name="email" type="email" maxlength="254" autocomplete="email" required>
+    <label for="password">Password</label>
+    <input id="password" name="password" type="password" maxlength="128" autocomplete="current-password" required>
+    <button class="primary-button" type="submit">Sign in</button>
+  </form>
+  <p class="switch-link"><a href="{{ url_for('resend_verification') }}">Resend verification email</a></p>
+  <p class="switch-link"><a href="{{ url_for('password_reset_request') }}">Forgot your password?</a></p>
+  <p class="switch-link">New here? <a href="{{ url_for('register') }}">Create an account</a></p>
+</section>
+{% endblock %}

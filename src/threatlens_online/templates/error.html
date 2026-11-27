@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} | ThreatLens Online{% endblock %}
+{% block content %}
+<section class="auth-card">
+  <p class="eyebrow">REQUEST NOT COMPLETED · {{ status_code }}</p>
+  <h1>{{ title }}</h1>
+  <p class="muted">{{ message }}</p>
+  <a class="text-link" href="{{ url_for('dashboard') }}">Return to dashboard</a>
+</section>
+{% endblock %}

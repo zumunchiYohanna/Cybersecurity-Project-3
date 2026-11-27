@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>{% block title %}ThreatLens Online{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='online.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="{{ url_for('dashboard') if g.current_user else url_for('login') }}">
+      <span class="brand-mark">TL</span>
+      <span>THREAT<span class="accent">LENS</span><small>ONLINE ACCOUNT</small></span>
+    </a>
+    {% if g.current_user %}
+      <div class="topbar-actions">
+        <span class="topbar-user">{{ g.current_user.email }}</span>
+        <form method="post" action="{{ url_for('logout') }}" class="logout-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="nav-button" type="submit">Sign out</button>
+        </form>
+      </div>
+    {% endif %}
+  </header>
+
+  <div class="{% if g.current_user %}app-shell{% else %}auth-shell{% endif %}">
+    {% if g.current_user %}
+      {% set active_feature = 'assessments' if request.endpoint in ['assessment_list', 'new_assessment', 'assessment_detail', 'add_tcp_observation', 'add_web_observation', 'update_assessment_status', 'new_finding', 'edit_finding', 'delete_finding', 'generate_assessment_report', 'assessment_report_preview', 'assessment_report_download'] else (request.view_args.get('section') if request.view_args else '') %}
+      <aside class="sidebar">
+        <p class="sidebar-label">WORKSPACE</p>
+        <nav class="primary-nav" aria-label="Primary navigation">
+          <a class="side-link{% if request.endpoint == 'dashboard' %} is-active{% endif %}"
+             href="{{ url_for('dashboard') }}"
+             {% if request.endpoint == 'dashboard' %}aria-current="page"{% endif %}>
+            <span class="nav-indicator" aria-hidden="true"></span>Overview
+          </a>
+          <a class="side-link{% if active_feature == 'assessments' %} is-active{% endif %}"
+             href="{{ url_for('assessment_list') }}"
+             {% if active_feature == 'assessments' %}aria-current="page"{% endif %}>
+            <span class="nav-indicator" aria-hidden="true"></span>Assessments
+          </a>
+          <a class="side-link{% if active_feature == 'findings' %} is-active{% endif %}"
+             href="{{ url_for('coming_soon', section='findings') }}"
+             {% if active_feature == 'findings' %}aria-current="page"{% endif %}>
+            <span class="nav-indicator" aria-hidden="true"></span>Findings
+            <span class="nav-status">Soon</span>
+          </a>
+          <a class="side-link{% if active_feature == 'reports' %} is-active{% endif %}"
+             href="{{ url_for('coming_soon', section='reports') }}"
+             {% if active_feature == 'reports' %}aria-current="page"{% endif %}>
+            <span class="nav-indicator" aria-hidden="true"></span>Reports
+            <span class="nav-status">Soon</span>
+          </a>
+          <a class="side-link{% if active_feature == 'profile' %} is-active{% endif %}"
+             href="{{ url_for('coming_soon', section='profile') }}"
+             {% if active_feature == 'profile' %}aria-current="page"{% endif %}>
+            <span class="nav-indicator" aria-hidden="true"></span>Profile
+            <span class="nav-status">Soon</span>
+          </a>
+          {% if g.current_user.role == 'administrator' %}
+            <a class="side-link{% if request.endpoint == 'admin_dashboard' %} is-active{% endif %}"
+               href="{{ url_for('admin_dashboard') }}"
+               {% if request.endpoint == 'admin_dashboard' %}aria-current="page"{% endif %}>
+              <span class="nav-indicator" aria-hidden="true"></span>Administration
+            </a>
+          {% endif %}
+        </nav>
+        <div class="sidebar-account">
+          <span class="account-avatar" aria-hidden="true">{{ g.current_user.full_name[:1]|upper }}</span>
+          <span class="sidebar-account-copy">
+            <strong>{{ g.current_user.full_name }}</strong>
+            <small>{{ g.current_user.role|title }} account</small>
+          </span>
+        </div>
+      </aside>
+    {% endif %}
+
+    <main class="page{% if g.current_user %} app-page{% else %} auth-page{% endif %}">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="flash-list" aria-live="polite">
+            {% for category, message in messages %}
+              <p class="flash flash-{{ category }}">{{ message }}</p>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+
+  <footer class="footer">ThreatLens Online · Account services · Assessment execution is not available.</footer>
+</body>
+</html>

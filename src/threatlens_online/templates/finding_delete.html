@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Delete finding | ThreatLens Online{% endblock %}
+{% block content %}
+<section class="account-card">
+  <p class="eyebrow">CONFIRM FINDING CHANGE</p>
+  <h1>Delete finding?</h1>
+  <p>You are about to delete <strong>{{ finding.title }}</strong>. This cannot be undone.</p>
+  <form class="record-form" method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button class="primary-button" type="submit">Delete finding</button>
+  </form>
+  <a class="text-link" href="{{ url_for('assessment_detail', assessment_id=assessment_id) }}">Cancel</a>
+</section>
+{% endblock %}

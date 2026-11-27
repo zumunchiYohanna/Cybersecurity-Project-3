@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Verify email | ThreatLens Online{% endblock %}
+{% block content %}
+<section class="auth-card">
+  <p class="eyebrow">EMAIL VERIFICATION</p>
+  <h1>Confirm your email</h1>
+  <p class="muted">Confirm that you own this email address to activate your account.</p>
+  <form method="post" action="{{ url_for('verify_email') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="token" value="{{ token }}" data-token-input>
+    <button class="primary-button" type="submit">Verify email address</button>
+  </form>
+</section>
+<script src="{{ url_for('static', filename='online.js') }}" defer></script>
+{% endblock %}

@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}{{ feature_name }} | ThreatLens Online{% endblock %}
+{% block content %}
+<section class="coming-soon-card" aria-labelledby="coming-soon-heading">
+  <p class="eyebrow">PLATFORM ROADMAP</p>
+  <h1 id="coming-soon-heading">{{ feature_name }}</h1>
+  <p class="lede">Coming soon. This area is not available in this milestone.</p>
+  <p>ThreatLens Online does not create or run cybersecurity assessments. No security data is being shown here.</p>
+  <a class="button-link" href="{{ url_for('dashboard') }}">Return to overview</a>
+</section>
+{% endblock %}
